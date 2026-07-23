@@ -51,7 +51,6 @@ def index():
     if request.method == "GET":
         IMAGE_CACHE.pop(sid, None)
 
-    # ---- Giá trị mặc định / lấy từ form ----
     app_mode = request.form.get("app_mode", "Giới thiệu đề tài")
     kernel_size = int(request.form.get("kernel_size", 5))
     kernel_type = request.form.get("kernel_type", "Hình chữ nhật (RECT)")
@@ -123,8 +122,11 @@ def index():
                     "giữ được hình dạng chính của vật thể."
                 )
             else:  # Phép Đóng
-                img_with_fault = tao_vet_nut_den(base_binary)
-                img_result = phep_dong_closing(img_with_fault, kernel)
+                base_binary_inv = cv2.bitwise_not(base_binary)          # đảo: vật thể -> trắng, nền -> đen
+                img_with_fault_inv = tao_vet_nut_den(base_binary_inv)   # vẽ vết nứt (đen) đúng vào vùng vật thể trắng
+                img_result_inv = phep_dong_closing(img_with_fault_inv, kernel)
+                img_with_fault = cv2.bitwise_not(img_with_fault_inv)    
+                img_result = cv2.bitwise_not(img_result_inv)
                 nhan_anh_giua = "Ảnh có vết nứt / lỗ thủng"
                 nhan_ket_qua = f"Kết quả Phép Đóng ({kernel_size}×{kernel_size})"
                 phan_tich = (
